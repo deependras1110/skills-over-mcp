@@ -1,13 +1,13 @@
 # Skills over MCP: a tiny experiment
 
-One MCP server with one tool and one skill, to test in Claude, Copilot and ChatGPT.
+One MCP server with one tool and one skill, to test in Claude and ChatGPT.
 
 | File | What it is |
 |---|---|
 | `skills/expense-report/` | The skill: `SKILL.md` and `references/policy.md` |
 | `server.py` | Serves the skill and the `list_expenses` tool, and logs each request |
 | `client.py` | Prints the raw messages an app would exchange with the server |
-| `.mcp.json` | Tells Claude Code, and VS Code where supported, about the server |
+| `.mcp.json` | Tells Claude Code about the server |
 
 Set up again if `.venv` is missing:
 
@@ -22,7 +22,6 @@ Set up again if `.venv` is missing:
 | Claude web, Haiku 5.5 | It didn't: "Unknown skill" | Found the expenses, but had no policy to apply |
 | Claude web, Opus 5.5 | Skills over MCP | Correct report: $214.50 and PELICAN-42 |
 | Claude Code | Skills over MCP | Skill and server instructions found; full report not tested yet |
-| GitHub Copilot in VS Code | | Not tested yet |
 
 These are single runs, and the prompts varied a little, so treat them as observations,
 not a benchmark. In particular, they don't show whether the model caused the Haiku failure.
@@ -75,16 +74,7 @@ approve the `expenses` server, and type:
 Also try the plain test question, to see whether Claude picks the skill itself.
 `claude -p` does not support MCP skills.
 
-## 2. GitHub Copilot in VS Code (native skills, experimental)
-
-1. Check that the setting `chat.agentHost.mcpSkills.enabled` is on.
-2. Open this folder. If `expenses` is not listed under **Chat: Open Customizations >
-   MCP Servers**, run **MCP: Add Server**, choose HTTP, and enter
-   `http://127.0.0.1:8000/mcp` with the name `expenses`.
-3. Start a new session with the **Copilot** harness, not Local.
-4. Type `/expenses:expense-report`, and allow skills from the server when asked.
-
-## 3. ChatGPT (fallback tools)
+## 2. ChatGPT (fallback tools)
 
 ChatGPT runs in the cloud, so it needs a public HTTPS address.
 
@@ -104,7 +94,7 @@ restarting). The report should then miss the policy, which shows what the skill 
 The tunnel has no login: anyone with the address can call the server. The data is fake,
 but stop the tunnel with Ctrl+C when you finish.
 
-## Claude on the web (native skills)
+## 3. Claude on the web (native skills)
 
 Start the server without `--fallback-tools` and open a tunnel as for ChatGPT. Add the `/mcp`
 address to Claude as a custom connector, and check that its page lists `expense-report`
