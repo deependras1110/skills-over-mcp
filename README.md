@@ -13,6 +13,31 @@ Set up again if `.venv` is missing:
 
     uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python fastmcp==4.2.7
 
+## Results so far (December 2026)
+
+| App | How it got the skill | Outcome |
+|---|---|---|
+| ChatGPT, fallback tools on | Ordinary tool calls | Correct report: $214.50 and PELICAN-42 |
+| ChatGPT, fallback tools off | It didn't | Found the expenses, but had no policy to apply |
+| Claude web, Haiku 5.5 | It didn't: "Unknown skill" | Found the expenses, but had no policy to apply |
+| Claude web, Opus 5.5 | Skills over MCP | Correct report: $214.50 and PELICAN-42 |
+| Claude Code | Skills over MCP | Skill and server instructions found; full report not tested yet |
+| GitHub Copilot in VS Code | | Not tested yet |
+
+These are single runs, and the prompts varied a little, so treat them as observations,
+not a benchmark. In particular, they don't show whether the model caused the Haiku failure.
+
+What we learned:
+
+- **Tools provide data, skills provide know-how.** Without the skill, the apps listed all
+  five expenses but couldn't work out what to reimburse.
+- **A skill has to be found, chosen and loaded.** Each step can fail separately. In an early
+  test, Claude found the skill but used it only when told to, so `server.py` now sends
+  `instructions` that point to it.
+- **Support is uneven.** For real users today, offer native skills and a fallback.
+- **Skills guide, they don't enforce.** The figures were right, but both apps added to the
+  requested layout. Put rules that must always hold in code.
+
 ## See the messages
 
 Start the server and leave it running. In a second terminal, run the client:
@@ -78,6 +103,13 @@ restarting). The report should then miss the policy, which shows what the skill 
 
 The tunnel has no login: anyone with the address can call the server. The data is fake,
 but stop the tunnel with Ctrl+C when you finish.
+
+## Claude on the web (native skills)
+
+Start the server without `--fallback-tools` and open a tunnel as for ChatGPT. Add the `/mcp`
+address to Claude as a custom connector, and check that its page lists `expense-report`
+under **Skills**. Then ask the test question in a new chat at claude.ai. Turn off your other
+connectors first: in one run, Claude also searched Gmail for an expense policy.
 
 ## Microsoft 365 Copilot, through Copilot Studio (fallback tools)
 

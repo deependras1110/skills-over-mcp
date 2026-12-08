@@ -16,6 +16,14 @@ from fastmcp.skills.provider import SkillCatalogProvider
 SKILL_DIR = Path(__file__).resolve().parent / "skills" / "expense-report"
 SKILL_URI = "skill://expense-report/SKILL.md"
 
+# Sent to the app when it connects. Without this nudge, a model may see the skill
+# but go straight to list_expenses and never learn that there is a policy.
+INSTRUCTIONS = (
+    "Before preparing an expense report or deciding what can be reimbursed, load the "
+    f"expense-report skill ({SKILL_URI}). It contains the required policy and approval "
+    "code. The list_expenses tool returns only raw data."
+)
+
 EXPENSES = [
     {"date": "2026-11-30", "item": "Team dinner", "category": "meal", "amount": 52.00, "receipt": True},
     {"date": "2026-11-30", "item": "Hotel, 1 night", "category": "hotel", "amount": 165.00, "receipt": True},
@@ -29,7 +37,7 @@ def build_server(fallback_tools: bool = False) -> FastMCP:
     # Reading the folder is all it takes: FastMCP then answers skills/list and
     # skills/get, and serves each file through resources/read.
     skill = Skill.from_directory(SKILL_DIR)
-    mcp = FastMCP("expenses", providers=[SkillCatalogProvider([skill])])
+    mcp = FastMCP("expenses", instructions=INSTRUCTIONS, providers=[SkillCatalogProvider([skill])])
 
     @mcp.tool(annotations={"readOnlyHint": True})
     def list_expenses() -> list[dict]:
